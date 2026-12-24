@@ -4,6 +4,9 @@ import { clamp, easeOut, lerp, useReducedMotion } from '../lib/motion'
 
 const NODES = 22
 const PINNED = 4
+// The petals open and the inner threads grow first (index.css); the ropes carry on from there.
+const ROPES_START = 1450
+const ROPES_FALL = 1700
 // Keep in step with the wide hero layout in index.css.
 const WIDE = '(min-width: 720px) and (min-aspect-ratio: 1/1)'
 
@@ -125,19 +128,21 @@ export default function Hero() {
       pointer.vy *= 0.8
     }
 
-    const draw = () => ropes.forEach((rope, i) => {
-      ropeRefs.current[i]?.setAttribute('d', outline(rope.nodes, Math.max(0.62, box.scale)))
+    // shown: how much of each thread is out of the flower, 0..1.
+    const draw = (shown) => ropes.forEach((rope, i) => {
+      const count = Math.round(shown * NODES)
+      ropeRefs.current[i]?.setAttribute('d', count < 2 ? '' : outline(rope.nodes.slice(0, count), Math.max(0.62, box.scale)))
     })
 
     const tick = (now) => {
       if (!started) started = now
-      const grown = easeOut(clamp((now - started - 1150) / 1700))
+      const grown = easeOut(clamp((now - started - ROPES_FALL) / 1700))
       const scrolled = clamp(window.scrollY / box.height)
       // Fixed steps, so the threads move the same on 60 Hz and 120 Hz screens.
       const steps = clamp(Math.round((now - (last || now)) / 8.33), 1, 5)
       last = now
       for (let s = 0; s < steps; s++) step(now, Math.max(0.02, grown), scrolled)
-      draw()
+      draw(clamp((now - started - ROPES_START) / (ROPES_FALL - ROPES_START)))
       frame = visible && !document.hidden ? requestAnimationFrame(tick) : 0
     }
     const wake = () => {
@@ -148,7 +153,7 @@ export default function Hero() {
     const settle = () => {
       build()
       for (let s = 0; s < 500; s++) step(0, 1, 0)
-      draw()
+      draw(1)
     }
 
     let size = ''

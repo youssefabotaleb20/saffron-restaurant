@@ -13,7 +13,7 @@ export default function PortfolioNotice() {
     if (seen()) return
     const timer = setTimeout(() => {
       if (!dialogRef.current.open) dialogRef.current.showModal()
-    }, 3200)
+    }, 3800)
     return () => clearTimeout(timer)
   }, [])
 

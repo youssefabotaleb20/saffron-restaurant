@@ -1,124 +1,82 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Plate from '../art/plates'
 
-const menuData = {
-  starters: [
-    {
-      name: 'Saffron Bruschetta',
-      desc: 'Toasted sourdough with heirloom tomatoes, burrata & aged balsamic reduction',
-      price: 'EGP 185',
-      img: 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=600&q=80',
-    },
-    {
-      name: 'Bisque du Jour',
-      desc: 'Roasted lobster bisque with cream, cognac & hand-crafted croutons',
-      price: 'EGP 220',
-      img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80',
-    },
-    {
-      name: 'Heritage Salad',
-      desc: 'Wild arugula, roasted figs, candied walnuts, pomegranate vinaigrette',
-      price: 'EGP 160',
-      img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=600&q=80',
-    },
-  ],
-  mains: [
-    {
-      name: 'Wagyu Tenderloin',
-      desc: 'A5 Wagyu, truffle butter, seasonal vegetables, red wine jus',
-      price: 'EGP 890',
-      img: 'https://images.unsplash.com/photo-1558030006-450675393462?w=600&q=80',
-    },
-    {
-      name: 'Sea Bass Royale',
-      desc: 'Pan-seared sea bass, saffron risotto, lemon beurre blanc, capers',
-      price: 'EGP 540',
-      img: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600&q=80',
-    },
-    {
-      name: 'Garden Harvest',
-      desc: "Roasted seasonal vegetables, quinoa tabbouleh, za'atar tahini",
-      price: 'EGP 320',
-      img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80',
-    },
-  ],
-  desserts: [
-    {
-      name: 'Lemon Tart',
-      desc: 'Citrus curd, Swiss meringue, pistachio shortbread crust',
-      price: 'EGP 145',
-      img: 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=600&q=80',
-    },
-    {
-      name: 'Dark Chocolate Dome',
-      desc: 'Valrhona 72%, salted caramel core, gold leaf garnish',
-      price: 'EGP 175',
-      img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&q=80',
-    },
-    {
-      name: 'Rose Panna Cotta',
-      desc: 'Rosewater vanilla cream, strawberry coulis, edible flowers',
-      price: 'EGP 130',
-      img: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=600&q=80',
-    },
-  ],
-}
-
-const tabs = ['starters', 'mains', 'desserts']
+const COURSES = [
+  { title: 'Starters', dishes: [
+    { id: 'bruschetta', name: 'Saffron Bruschetta', desc: 'Toasted sourdough, heirloom tomatoes, burrata, aged balsamic', price: 185 },
+    { id: 'bisque', name: 'Bisque du Jour', desc: 'Roasted lobster bisque, cream, cognac, croutons', price: 220 },
+    { id: 'salad', name: 'Heritage Salad', desc: 'Wild arugula, roasted figs, candied walnuts, pomegranate', price: 160 },
+  ] },
+  { title: 'Mains', dishes: [
+    { id: 'wagyu', name: 'Wagyu Tenderloin', desc: 'A5 wagyu, truffle butter, seasonal vegetables, red wine jus', price: 890 },
+    { id: 'seabass', name: 'Sea Bass Royale', desc: 'Pan-seared sea bass, saffron risotto, lemon beurre blanc, capers', price: 540 },
+    { id: 'harvest', name: 'Garden Harvest', desc: "Roasted seasonal vegetables, quinoa tabbouleh, za'atar tahini", price: 320 },
+  ] },
+  { title: 'Desserts', dishes: [
+    { id: 'tart', name: 'Lemon Tart', desc: 'Citrus curd, Swiss meringue, pistachio shortbread', price: 145 },
+    { id: 'dome', name: 'Dark Chocolate Dome', desc: 'Valrhona 72%, salted caramel core, gold leaf', price: 175 },
+    { id: 'pannacotta', name: 'Rose Panna Cotta', desc: 'Rosewater vanilla cream, strawberry coulis, rose petals', price: 130 },
+  ] },
+]
+const ALL = COURSES.flatMap((c) => c.dishes)
 
 export default function Menu() {
-  const [active, setActive] = useState('starters')
+  const [active, setActive] = useState('seabass')
+  const listRef = useRef(null)
+  const dish = ALL.find((d) => d.id === active)
+
+  // On phones the plate stays pinned above the list and follows the dish being read.
+  useEffect(() => {
+    const phone = window.matchMedia('(max-width: 899px)')
+    let observer
+    const watch = () => {
+      observer?.disconnect()
+      if (!phone.matches) return
+      observer = new IntersectionObserver((entries) => {
+        const hit = entries.find((e) => e.isIntersecting)
+        if (hit) setActive(hit.target.dataset.dish)
+      }, { rootMargin: '-64% 0px -35% 0px' })
+      listRef.current.querySelectorAll('[data-dish]').forEach((el) => observer.observe(el))
+    }
+    watch()
+    phone.addEventListener('change', watch)
+    return () => { observer?.disconnect(); phone.removeEventListener('change', watch) }
+  }, [])
 
   return (
-    <section id="menu" className="py-28 px-6 md:px-16 bg-[#1A1208]">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-4">
-          <span className="block text-[0.72rem] tracking-[0.3em] uppercase text-[#C9A84C] mb-3 font-dm">
-            Curated Selection
-          </span>
-          <h2 className="font-cormorant text-5xl md:text-6xl font-light">Our Signature Menu</h2>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex border-b border-[#C9A84C30] mt-10 mb-12">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActive(tab)}
-              className={`relative px-8 py-4 text-[0.82rem] tracking-[0.12em] uppercase font-dm bg-transparent border-none cursor-pointer transition-colors duration-300 capitalize ${
-                active === tab ? 'text-[#C9A84C]' : 'text-[#8A7A60] hover:text-cream'
-              }`}
-            >
-              {tab}
-              {active === tab && (
-                <span className="absolute bottom-[-1px] left-0 right-0 h-px bg-[#C9A84C]" />
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {menuData[active].map((item) => (
-            <div
-              key={item.name}
-              className="border border-[#C9A84C20] hover:border-[#C9A84C60] transition-all duration-300 group"
-            >
-              <div className="img-zoom overflow-hidden">
-                <img
-                  src={item.img}
-                  alt={item.name}
-                  className="w-full h-56 object-cover"
-                />
-              </div>
-              <div className="p-6">
-                <h3 className="font-cormorant text-xl font-normal mb-2">{item.name}</h3>
-                <p className="text-[#8A7A60] text-[0.82rem] leading-relaxed mb-4">{item.desc}</p>
-                <span className="font-cormorant text-xl text-[#C9A84C]">{item.price}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+    <section id="menu" className="menu">
+      <div className="menu-table">
+        <div className="menu-plate"><Plate dish={dish.id} name={dish.name} /></div>
+      </div>
+      <div className="menu-list" ref={listRef}>
+        <h2>The menu</h2>
+        {COURSES.map((course) => (
+          <div key={course.title} className="course">
+            <h3>{course.title}</h3>
+            <ul>
+              {course.dishes.map((d) => (
+                <li key={d.id}>
+                  <button
+                    type="button"
+                    data-dish={d.id}
+                    className="dish"
+                    aria-pressed={active === d.id}
+                    onClick={() => setActive(d.id)}
+                    onFocus={() => setActive(d.id)}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(d.id)}
+                  >
+                    <span className="dish-name">
+                      {d.name}
+                      <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8 C24 1 40 13 66 7 S110 2 134 8 S176 11 198 5" /></svg>
+                    </span>
+                    <span className="dish-price">EGP {d.price}</span>
+                    <span className="dish-desc">{d.desc}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   )

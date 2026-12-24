@@ -1,77 +1,61 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+const LINKS = [['Story', '#story'], ['Menu', '#menu'], ['Room', '#room']]
 
 export default function Navbar() {
+  const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const toggleRef = useRef(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', onScroll)
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-    setMenuOpen(false)
-  }
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current.focus()
+    }
+    const wide = window.matchMedia('(min-width: 720px)')
+    const onWide = () => wide.matches && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    wide.addEventListener('change', onWide)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      wide.removeEventListener('change', onWide)
+    }
+  }, [open])
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? 'py-3 bg-[#0A0705]/95 backdrop-blur-md border-b border-[#C9A84C20]' : 'py-6 bg-gradient-to-b from-[#0A0705]/80 to-transparent'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
-        {/* Logo */}
-        <div className="font-cormorant text-2xl font-light tracking-[0.15em] text-[#C9A84C] animate-fadeIn">
-          SAFFRON
-        </div>
-
-        {/* Desktop Links */}
-        <ul className="hidden md:flex gap-10 list-none">
-          {['about', 'menu', 'gallery', 'reserve'].map((item) => (
-            <li key={item}>
-              <button
-                onClick={() => scrollTo(item)}
-                className="text-cream/80 text-[0.82rem] tracking-[0.12em] uppercase font-dm hover:text-[#C9A84C] transition-colors duration-300 bg-transparent border-none cursor-pointer"
-              >
-                {item}
-              </button>
-            </li>
-          ))}
+    <header className={`nav ${scrolled || open ? 'is-solid' : ''}`}>
+      <nav aria-label="Main" className="nav-bar">
+        <a href="#top" className="nav-mark" onClick={() => setOpen(false)}>Saffron</a>
+        <ul className="nav-links">
+          {LINKS.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}
         </ul>
-
-        {/* CTA */}
+        <a href="#reserve" className="nav-reserve">Reserve a table</a>
         <button
-          onClick={() => scrollTo('reserve')}
-          className="hidden md:block bg-transparent border border-[#C9A84C] text-[#C9A84C] px-6 py-2.5 text-[0.78rem] tracking-[0.1em] uppercase font-dm cursor-pointer transition-all duration-300 hover:bg-[#C9A84C] hover:text-[#0A0705]"
+          ref={toggleRef}
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="nav-sheet"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen(!open)}
         >
-          Reserve a Table
+          <span /><span /><span />
         </button>
-
-        {/* Hamburger */}
-        <button
-          className="md:hidden text-cream text-2xl bg-transparent border-none cursor-pointer"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? '✕' : '☰'}
-        </button>
+      </nav>
+      <div id="nav-sheet" className="nav-sheet" hidden={!open}>
+        {[...LINKS, ['Reserve a table', '#reserve']].map(([label, href]) => (
+          <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
+        ))}
       </div>
-
-      {/* Mobile Menu */}
-      {menuOpen && (
-        <div className="md:hidden bg-[#1A1208] border-t border-[#C9A84C20] px-6 py-6 flex flex-col gap-4">
-          {['about', 'menu', 'gallery', 'reserve'].map((item) => (
-            <button
-              key={item}
-              onClick={() => scrollTo(item)}
-              className="text-cream/80 text-sm tracking-[0.12em] uppercase font-dm text-left bg-transparent border-none cursor-pointer hover:text-[#C9A84C] transition-colors"
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      )}
-    </nav>
+    </header>
   )
 }

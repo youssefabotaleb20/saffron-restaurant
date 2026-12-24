@@ -1,35 +1,53 @@
 # Saffron architecture
 
-Saffron is a front-end concept: a fine-dining restaurant site with a menu, gallery and reservation form. It isn't a real restaurant.
+Saffron is a single-page, front-end only concept site for a restaurant that doesn't exist. The design comes from the spice itself: saffron yellow, crocus violet, and the three crimson threads of each flower, which return as the threads in the hero, the menu underline and the lamp cords.
 
 ## Components
 
 | Part | What it does |
 | --- | --- |
 | `src/App.jsx` | Page order; the root element is `#top` |
-| `PortfolioNotice.jsx` | Demo notice with links to the portfolio |
-| `Navbar.jsx` | Scrolls to `#about`, `#menu`, `#gallery` and `#reserve` |
-| `Menu.jsx`, `Gallery.jsx`, `About.jsx` | Content sections (images from Unsplash) |
-| `Reservation.jsx` | Booking form; tries `POST /api/reserve.php`, and when that fails (as it always does on GitHub Pages) shows a simulated success |
-| `Footer.jsx` | Section links, the portfolio credit and the Unsplash credit |
-| `api/reserve.php` | Optional PHP endpoint for local experiments |
+| `components/Navbar.jsx` | Links to `#story`, `#menu`, `#room` and `#reserve`; a sheet on phones |
+| `components/Hero.jsx` | Wordmark, flower and the three simulated threads |
+| `components/Field.jsx` | The 150-flower canvas scene, the scale and the kitchen text |
+| `components/Menu.jsx` | Dish list and the pinned plate |
+| `components/Room.jsx` | The dining room scene, daylight to night |
+| `components/Reservation.jsx` | Form, validation and the table seen from above |
+| `components/Footer.jsx` | Section links, credits and the portfolio line |
+| `components/PortfolioNotice.jsx` | Portfolio notice in a native `<dialog>`, once per visit (`sessionStorage`) |
+| `art/Crocus.jsx` | The flower, plus the points where the threads leave it |
+| `art/plates.jsx` | The nine dishes, each a list of parts served one after another |
+| `lib/motion.js` | Easing, a seeded random generator, `useReducedMotion` and `useScrollScene` |
+| `src/index.css` | Layout and CSS animation; colours and fonts are named in `tailwind.config.js` |
+| `api/reserve.php` | Optional sample endpoint for local use, not deployed |
 
 ## Data flow
 
-Static content in the components. The only request is the reservation POST, which has no server on GitHub Pages and falls back to a fake confirmation.
+The menu and all copy are static in the components. The only state is the selected dish, the form, and whether the notice has been seen.
+
+The form validates in the browser. If `VITE_RESERVE_API` is set it posts JSON there and shows an error when the call fails. If it is unset, which is the case on the live demo, no request is made and the confirmation says that nothing was booked or saved.
+
+## Animation
+
+- **Threads (`Hero.jsx`).** Three Verlet ropes stepped at a fixed rate, so they move the same on 60 Hz and 120 Hz screens. Each is drawn as one tapered SVG path. The loop stops when the hero is off screen or the tab is hidden.
+- **Scroll scenes (`Field.jsx`, `Room.jsx`).** A tall section with a sticky stage. `useScrollScene` turns the scroll position into a smoothed 0 to 1 value and stops once it has caught up. Every frame is computed from that value alone, so scrolling back plays the scene in reverse.
+- **Plates (`Menu.jsx`).** Changing the dish remounts its parts, and a CSS delay per part serves them in order.
+- **Reduced motion.** With `prefers-reduced-motion`, the pinned scenes collapse to one screen showing their finished state, and all CSS animation is off.
 
 ## Hosting
 
-GitHub Pages through `.github/workflows/deploy.yml`: every push to `main` runs `npm ci && npm run build` and deploys `dist/`. Vite's `base` is `/saffron-restaurant/`.
+GitHub Pages through `.github/workflows/deploy.yml`: every push to `main` runs `npm ci && npm run build` and deploys `dist/`.
 
 ## Key decisions
 
-- **No real backend.** The demo has to cost nothing to host, so the form simulates success instead of storing anything.
-- **Footer links only point at sections that exist.** Social links for a fictional restaurant were replaced with the portfolio credit and the photo credit.
-- Known cleanup: `node_modules/` is committed to the repo. The CI build does a clean `npm ci`, so it's unused weight and can be removed in a later change.
+- **Everything is drawn, no photos.** The site used to load stock photos from Unsplash, which made it look like many other restaurant templates and depended on another server. Drawings are its own, load with the page and can be animated part by part.
+- **No animation library.** The scenes need a rope simulation and a canvas, which a library wouldn't provide. The rest is CSS.
+- **Canvas for the field, SVG elsewhere.** 150 flowers with moving threads are too many SVG nodes to update every frame. The other drawings are few enough, and SVG stays sharp and styleable.
+- **No real backend.** The demo has to cost nothing to host, so nothing is stored. The form no longer posts to an endpoint that doesn't exist on GitHub Pages.
+- **No invented praise.** Michelin stars, a satisfaction score and a quote credited to a real magazine were removed. The phone number and email address are clearly placeholders.
+- **The room scales by height.** Phones crop to the middle window and wide screens show more wall, so the text above the windows always has space.
 
 ## Links
 
 - Live demo: https://youssefabotaleb20.github.io/saffron-restaurant/
-- Portfolio (the site this demo is shown on): https://youssefabotaleb20.github.io/Portfolio/
-- Every "View my portfolio" or "Built by Youssef Abotaleb" link in the demo points to the portfolio. There are no Linktree links any more (changed 2026-11-12).
+- Portfolio: https://youssefabotaleb20.github.io/Portfolio/

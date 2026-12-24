@@ -3,34 +3,19 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      // Every colour comes from the plant: the spice, the petals, the threads.
       colors: {
-        gold: '#C9A84C',
-        deep: '#0A0705',
-        warm: '#1A1208',
-        cream: '#F5EDD8',
-        muted: '#8A7A60',
+        saffron: '#F7B21B',
+        violet: '#3B1A63',
+        night: '#1E0C36',
+        petal: '#8E6CCB',
+        lilac: '#BBA3E8',
+        mist: '#F1EBFA',
+        thread: '#C92614',
       },
       fontFamily: {
-        cormorant: ['"Cormorant Garamond"', 'serif'],
-        dm: ['"DM Sans"', 'sans-serif'],
-      },
-      keyframes: {
-        fadeUp: {
-          '0%': { opacity: '0', transform: 'translateY(40px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-8px)' },
-        },
-        marquee: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
-      },
-      animation: {
-        fadeUp: 'fadeUp 0.8s ease forwards',
-        float: 'float 2s ease-in-out infinite',
+        display: ['Rakkas', 'Georgia', 'serif'],
+        sans: ['"Alexandria Variable"', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Stands in at the same width as Rakkas until it loads, so the wordmark never runs off the page. */
+@font-face { font-family: 'Rakkas Fallback'; src: local('Georgia'); size-adjust: 90.5%; }
+
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
   body { @apply bg-saffron font-sans text-violet antialiased; overflow-x: clip; }

@@ -5,6 +5,9 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F7B21B" />
+    <!-- The wordmark and copy need these two first; without the preload they wait for the script and the CSS. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/rakkas/files/rakkas-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/alexandria/files/alexandria-latin-wght-normal.woff2" />
     <title>Saffron, a Mediterranean restaurant in Zamalek (portfolio demo)</title>
     <meta name="description" content="Saffron is a concept restaurant site by Youssef Abotaleb: a Mediterranean kitchen in Zamalek, Cairo, illustrated and animated entirely in code." />
   </head>

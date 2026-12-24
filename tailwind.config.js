@@ -14,7 +14,7 @@ export default {
         thread: '#C92614',
       },
       fontFamily: {
-        display: ['Rakkas', 'Georgia', 'serif'],
+        display: ['Rakkas', '"Rakkas Fallback"', 'Georgia', 'serif'],
         sans: ['"Alexandria Variable"', 'system-ui', 'sans-serif'],
       },
     },

@@ -45,6 +45,7 @@ GitHub Pages through `.github/workflows/deploy.yml`: every push to `main` runs `
 - **Canvas for the field, SVG elsewhere.** 150 flowers with moving threads are too many SVG nodes to update every frame. The other drawings are few enough, and SVG stays sharp and styleable.
 - **No real backend.** The demo has to cost nothing to host, so nothing is stored. The form no longer posts to an endpoint that doesn't exist on GitHub Pages.
 - **No invented praise.** Michelin stars, a satisfaction score and a quote credited to a real magazine were removed. The phone number and email address are clearly placeholders.
+- **Main fonts are preloaded.** `index.html` preloads the two Latin fonts, so on a slow connection they arrive before the script draws the page. A width-matched Georgia stands in if they are late, which keeps the wordmark on the page.
 - **The room scales by height.** Phones crop to the middle window and wide screens show more wall, so the text above the windows always has space.
 
 ## Links
